@@ -90,6 +90,29 @@ final class PasswordService
         return null;
     }
 
+    public static function periksaDefault(string $password): ?string
+    {
+        return match (true) {
+            mb_strlen($password) < self::MIN => 'Password default minimal ' . self::MIN . ' karakter.',
+            strlen($password) > self::MAKS_BYTE => 'Password default maksimal ' . self::MAKS_BYTE . ' byte.',
+            default => null,
+        };
+    }
+
+    /** Hash password default untuk tipe akun guru atau siswa. */
+    public function hashDefault(string $tipe): string
+    {
+        [$kunci, $label] = $tipe === 'guru'
+            ? ['password_default_guru', 'Password Default Guru']
+            : ['password_default_sekretaris', 'Password Default Sekretaris'];
+        $hash = $this->pengaturan->ambil($kunci);
+        if ($hash === null || $hash === '') {
+            throw new AturanException("$label belum diatur. Isi dulu di menu Pengaturan Sekolah, lalu ulangi.");
+        }
+
+        return $hash;
+    }
+
     public static function mudahDitebak(string $password, string $username): bool
     {
         $p = mb_strtolower($password);

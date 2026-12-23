@@ -30,4 +30,48 @@ final class Semester extends Model
     {
         return ucfirst($semester['semester']) . ' ' . $semester['tahun_ajaran'];
     }
+
+    /** @return list<array<string, mixed>> terbaru lebih dulu */
+    public function semua(): array
+    {
+        return $this->db->semua(
+            'SELECT s.*, (SELECT COUNT(*) FROM kelas k WHERE k.semester_id = s.id) AS jumlah_kelas FROM semester s ORDER BY s.tgl_mulai DESC',
+        );
+    }
+
+    /**
+     * Semester yang sedang dilihat: sesuai pilihan, atau semester aktif, atau yang terbaru.
+     *
+     * @param list<array<string, mixed>> $semua
+     * @return array<string, mixed>|null
+     */
+    public static function terpilih(array $semua, string $id): ?array
+    {
+        foreach ($semua as $s) {
+            if ((string) $s['id'] === $id) {
+                return $s;
+            }
+        }
+        foreach ($semua as $s) {
+            if ($s['status'] === 'aktif') {
+                return $s;
+            }
+        }
+
+        return $semua[0] ?? null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $semua
+     * @return array<int, string>
+     */
+    public static function pilihan(array $semua): array
+    {
+        $hasil = [];
+        foreach ($semua as $s) {
+            $hasil[$s['id']] = self::label($s) . ' (' . ucfirst($s['status']) . ')';
+        }
+
+        return $hasil;
+    }
 }

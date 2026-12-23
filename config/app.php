@@ -18,6 +18,7 @@ return [
         'user' => Config::env('DB_USER', 'kehadiran'),
         'password' => Config::env('DB_PASSWORD'),
     ],
+    'folder_upload' => Config::env('UPLOAD_DIR', dirname(__DIR__) . '/storage/upload'),
     'bcrypt_cost' => max(4, (int) Config::env('BCRYPT_COST', '12')),
     'sesi_menit' => max(5, (int) Config::env('SESSION_MINUTES', '480')),
 ];

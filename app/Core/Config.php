@@ -40,8 +40,9 @@ final class Config
         return $this->nilai[$kunci];
     }
 
-    public function produksi(): bool
+    /** Salinan konfigurasi dengan satu nilai diganti. */
+    public function dengan(string $kunci, mixed $nilai): self
     {
-        return $this->ambil('env') === 'production';
+        return new self([$kunci => $nilai] + $this->nilai);
     }
 }

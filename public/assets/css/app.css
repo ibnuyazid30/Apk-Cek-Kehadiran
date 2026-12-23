@@ -28,7 +28,18 @@
     --bs-btn-disabled-bg: var(--utama);
     --bs-btn-disabled-border-color: var(--utama);
 }
-.btn-outline-secondary { --bs-btn-border-color: #cbd0d8; --bs-btn-color: var(--redup); }
+.btn-outline-secondary {
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #cbd0d8;
+    --bs-btn-color: var(--teks);
+    --bs-btn-hover-bg: var(--latar);
+    --bs-btn-hover-color: var(--teks);
+    --bs-btn-hover-border-color: #9ca3af;
+    --bs-btn-active-bg: var(--garis);
+    --bs-btn-active-color: var(--teks);
+    --bs-btn-active-border-color: #9ca3af;
+}
+.form-check-input { border-color: #9ca3af; }
 .form-control, .form-control:focus { min-height: 2.75rem; background-color: #fff; border-color: #cbd0d8; }
 .form-control:focus { border-color: var(--utama); box-shadow: 0 0 0 0.2rem rgb(37 99 235 / 0.2); }
 .form-label { font-weight: 500; }
@@ -97,3 +108,49 @@
 /* Halaman login */
 .tamu { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 1.5rem 1rem; }
 .tamu-kotak { width: 100%; max-width: 24rem; }
+
+/* Halaman kelola */
+.kepala-halaman { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+.kepala-halaman .btn, .saring .btn { display: inline-flex; align-items: center; gap: 0.5rem; }
+.tautan-kembali { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2rem; font-size: 0.875rem; text-decoration: none; }
+.halaman-form { max-width: 46rem; }
+.halaman-form .kartu + .kartu { margin-top: 1rem; }
+.halaman-form > .btn { margin-top: 1rem; }
+.kartu-subjudul { margin-bottom: 1rem; font-size: 1rem; font-weight: 600; }
+.form-select { min-height: 2.75rem; background-color: #fff; border-color: #cbd0d8; }
+.form-select:focus { border-color: var(--utama); box-shadow: 0 0 0 0.2rem rgb(37 99 235 / 0.2); }
+.form-control:disabled, .form-select:disabled { background-color: var(--latar); color: var(--redup); }
+.form-check-input:checked { background-color: var(--utama); border-color: var(--utama); }
+.logo-pratinjau { width: 4rem; height: 4rem; object-fit: contain; border: 1px solid var(--garis); border-radius: 0.5rem; }
+.btn-sm { min-height: 2.25rem; }
+.saring { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.saring .form-control { flex: 1 1 14rem; }
+.saring .form-select { flex: 0 1 auto; width: auto; max-width: 100%; }
+.lencana.hijau { background: #e7f6ec; color: #166534; }
+.lencana.kuning { background: #fef6e0; color: #854d0e; }
+.lencana.abu { background: #eef0f3; color: #4b5563; }
+.kosong-daftar { margin: 0; padding: 2rem 1rem; color: var(--redup); text-align: center; }
+
+.kartu-tabel { padding: 0; overflow-x: auto; }
+.kartu-tabel .table { margin: 0; --bs-table-bg: transparent; }
+.kartu-tabel th { color: var(--redup); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.kartu-tabel th, .kartu-tabel td { padding: 0.625rem 1rem; vertical-align: middle; }
+.kartu-tabel tbody tr:last-child td { border-bottom: 0; }
+.tabel-tumpuk .utama { font-weight: 500; }
+.tabel-tumpuk .aksi { text-align: right; white-space: nowrap; }
+.tabel-tumpuk .aksi form { display: inline-block; }
+
+/* Di HP, setiap baris tabel menjadi satu blok berlabel. */
+@media (max-width: 767.98px) {
+    .bilah-atas { gap: 0.25rem; padding: 0 0.5rem; }
+    .saring .form-select { flex: 1 1 9rem; }
+    .tabel-tumpuk thead { display: none; }
+    .tabel-tumpuk, .tabel-tumpuk tbody, .tabel-tumpuk tr, .tabel-tumpuk td { display: block; }
+    .tabel-tumpuk tr { padding: 0.75rem 1rem; border-bottom: 1px solid var(--garis); }
+    .tabel-tumpuk tr:last-child { border-bottom: 0; }
+    .tabel-tumpuk td { padding: 0.125rem 0; border: 0; }
+    .tabel-tumpuk td[data-label] { position: relative; min-height: 1.75rem; padding-left: 8rem; }
+    .tabel-tumpuk td[data-label]::before { content: attr(data-label); position: absolute; left: 0; max-width: 7.5rem; line-height: 1.5rem; color: var(--redup); font-size: 0.875rem; }
+    .tabel-tumpuk .aksi { padding-top: 0.5rem; text-align: left; white-space: normal; }
+    .tabel-tumpuk .aksi:empty { display: none; }
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Core\Aplikasi;
+use App\Core\Berkas;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
@@ -30,14 +31,17 @@ abstract class HttpTestCase extends DatabaseTestCase
         return $this->kirim('GET', $path);
     }
 
-    /** @param array<string, mixed> $post */
-    protected function post(string $path, array $post = [], bool $denganToken = true, string $ip = '10.0.0.1'): Response
+    /**
+     * @param array<string, mixed> $post
+     * @param array<string, Berkas> $berkas
+     */
+    protected function post(string $path, array $post = [], bool $denganToken = true, string $ip = '10.0.0.1', array $berkas = []): Response
     {
         if ($denganToken) {
             $post['_token'] = $this->aplikasi()->csrf->token();
         }
 
-        return $this->kirim('POST', $path, $post, $ip);
+        return $this->kirim('POST', $path, $post, $ip, $berkas);
     }
 
     protected function masuk(string $username, string $password = Pabrik::PASSWORD, string $ip = '10.0.0.1'): Response
@@ -53,16 +57,45 @@ abstract class HttpTestCase extends DatabaseTestCase
         $this->aplikasi()->auth->masuk($akun['id'], $akun['password_hash']);
     }
 
+    /** Tes yang mengunggah berkas menggantinya dengan folder sementara. */
+    protected function folderUpload(): string
+    {
+        return '/folder-upload-tidak-dipakai';
+    }
+
     protected function aplikasi(): Aplikasi
     {
         // Objek baru setiap permintaan, seperti di PHP-FPM. Hanya sesi yang terbawa.
-        return new Aplikasi((string) realpath(self::AKAR), self::konfigurasi(), $this->db, $this->sesi, $this->router);
+        return new Aplikasi((string) realpath(self::AKAR), self::konfigurasi()->dengan('folder_upload', $this->folderUpload()), $this->db, $this->sesi, $this->router);
     }
 
-    /** @param array<string, mixed> $post */
-    private function kirim(string $metode, string $path, array $post = [], string $ip = '10.0.0.1'): Response
+    /**
+     * @param array<string, mixed> $post
+     * @param array<string, Berkas> $berkas
+     */
+    private function kirim(string $metode, string $path, array $post = [], string $ip = '10.0.0.1', array $berkas = []): Response
     {
-        return $this->aplikasi()->tangani(new Request($metode, $path, [], $post, [], ['REMOTE_ADDR' => $ip]));
+        [$path, $kueri] = explode('?', $path, 2) + [1 => ''];
+        parse_str($kueri, $query);
+
+        return $this->aplikasi()->tangani(new Request($metode, $path, $query, $post, $berkas, ['REMOTE_ADDR' => $ip]));
+    }
+
+    /** Login sebagai admin baru. */
+    protected function sebagaiAdmin(): int
+    {
+        $id = $this->buat->akun('admin');
+        $this->sebagai('id', $id);
+
+        return $id;
+    }
+
+    /** Ikuti redirect setelah POST dan kembalikan isi halamannya. */
+    protected function isiSetelah(Response $res): string
+    {
+        self::assertSame(303, $res->status, strip_tags($res->isi));
+
+        return $this->get((string) $res->header('Location'))->isi;
     }
 
     protected static function assertAlih(string $tujuan, Response $res): void

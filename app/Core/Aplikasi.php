@@ -8,9 +8,11 @@ use App\Middleware\Middleware;
 use App\Models\Pengaturan;
 use App\Models\Semester;
 use App\Models\User;
+use App\Services\AturanException;
 use App\Services\AuditService;
 use App\Services\AuthService;
 use App\Services\PasswordService;
+use App\Services\PengaturanService;
 use App\Services\PeranService;
 
 /** Merangkai semua bagian untuk satu permintaan. */
@@ -20,6 +22,7 @@ final class Aplikasi
         403 => ['Akses ditolak', 'Anda tidak memiliki hak untuk membuka halaman ini. Kembali ke Beranda dan pilih menu yang tersedia.'],
         404 => ['Halaman tidak ditemukan', 'Alamat yang Anda buka tidak ada. Periksa kembali alamatnya atau kembali ke Beranda.'],
         405 => ['Permintaan tidak sesuai', 'Halaman ini tidak bisa dibuka dengan cara tersebut. Kembali ke Beranda lalu ulangi dari menu.'],
+        413 => ['Berkas terlalu besar', 'Ukuran kiriman melebihi batas server. Pilih berkas yang lebih kecil, lalu coba lagi.'],
         419 => ['Halaman sudah kedaluwarsa', 'Demi keamanan, formulir ini tidak berlaku lagi. Muat ulang halaman sebelumnya, lalu kirim kembali.'],
         500 => ['Terjadi kesalahan', 'Permintaan tidak bisa diproses. Coba lagi beberapa saat. Bila berulang, hubungi Admin sekolah.'],
     ];
@@ -65,6 +68,9 @@ final class Aplikasi
             $res = $this->jalankan($req);
         } catch (HttpException $e) {
             $res = $this->halamanGalat($e->status, $e->getMessage());
+        } catch (AturanException $e) {
+            // Dari halaman lihat/ubah: datanya sudah tidak ada.
+            $res = $this->halamanGalat(404, $e->getMessage());
         } catch (\Throwable $e) {
             $this->log->galat($e, $req->metode . ' ' . $req->path);
             $detail = $this->config->ambil('debug') ? $e::class . ': ' . $e->getMessage() : '';
@@ -163,6 +169,17 @@ final class Aplikasi
     public function audit(Request $req): AuditService
     {
         return new AuditService($this->db, $this->auth->pengguna()?->id, $req->ip(), $req->userAgent());
+    }
+
+    public function pengaturanService(Request $req): PengaturanService
+    {
+        return new PengaturanService(
+            $this->db,
+            $this->pengaturan,
+            $this->passwordService(),
+            $this->audit($req),
+            $this->config->ambil('folder_upload') . '/logo',
+        );
     }
 
     public function authService(): AuthService

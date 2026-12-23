@@ -23,6 +23,54 @@ document.addEventListener('click', (ev) => {
     tombol.querySelector('.bi').className = tampil ? 'bi bi-eye-slash' : 'bi bi-eye';
 });
 
+// Dialog konfirmasi untuk formulir ber-atribut data-konfirmasi.
+const mintaKonfirmasi = (form) => {
+    let dialog = document.getElementById('dialog-konfirmasi');
+    if (!dialog) {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div class="modal fade" id="dialog-konfirmasi" tabindex="-1" aria-labelledby="dialog-konfirmasi-isi">
+                <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body">
+                    <p id="dialog-konfirmasi-isi"></p>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn" data-setuju></button>
+                    </div>
+                </div></div></div>
+            </div>`);
+        dialog = document.getElementById('dialog-konfirmasi');
+    }
+    const setuju = dialog.querySelector('[data-setuju]');
+    dialog.querySelector('p').textContent = form.dataset.konfirmasi;
+    setuju.textContent = form.dataset.tombol || 'Lanjutkan';
+    setuju.className = 'btn ' + ('bahaya' in form.dataset ? 'btn-danger' : 'btn-primary');
+    setuju.onclick = () => {
+        form.dataset.disetujui = '1';
+        form.requestSubmit();
+    };
+    bootstrap.Modal.getOrCreateInstance(dialog).show();
+};
+document.addEventListener('submit', (ev) => {
+    if ('konfirmasi' in ev.target.dataset && !ev.target.dataset.disetujui) {
+        ev.preventDefault();
+        mintaKonfirmasi(ev.target);
+    }
+});
+
+// Pilihan yang langsung memuat ulang daftar.
+document.addEventListener('change', (ev) => {
+    if (ev.target.matches('[data-kirim-otomatis]')) ev.target.form.requestSubmit();
+});
+
+// "Hari terakhir di kelas" hanya relevan untuk siswa yang tidak aktif.
+(() => {
+    const status = document.querySelector('[data-status-siswa]');
+    const kolom = document.querySelector('[data-hanya-nonaktif]');
+    if (!status || !kolom) return;
+    const atur = () => { kolom.hidden = status.value === 'aktif'; };
+    status.addEventListener('change', atur);
+    atur();
+})();
+
 // Cegah formulir terkirim dua kali karena tombol ditekan berulang.
 document.addEventListener('submit', (ev) => {
     const form = ev.target;
@@ -34,5 +82,8 @@ document.addEventListener('submit', (ev) => {
     form.dataset.terkirim = '1';
 });
 window.addEventListener('pageshow', () => {
-    document.querySelectorAll('form[data-terkirim]').forEach((f) => delete f.dataset.terkirim);
+    document.querySelectorAll('form[data-terkirim]').forEach((f) => {
+        delete f.dataset.terkirim;
+        delete f.dataset.disetujui;
+    });
 });

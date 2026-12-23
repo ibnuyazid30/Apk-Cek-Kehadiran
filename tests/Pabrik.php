@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Core\Database;
+use App\Models\Pengaturan;
 
 /** Pembuat data uji langsung di database. */
 final class Pabrik
@@ -109,6 +110,14 @@ final class Pabrik
             'semester_id' => $semesterId, 'kelas_id' => $kelasId, 'hari' => $hari, 'jam_ke' => $jamKe,
             'mapel_id' => $this->mapel('M' . ++self::$urut), 'guru_id' => $guruId,
         ]);
+    }
+
+    /** Password default guru dan sekretaris, keduanya "default1". */
+    public function passwordDefault(): void
+    {
+        foreach (['guru', 'sekretaris'] as $k) {
+            (new Pengaturan($this->db))->simpan("password_default_$k", password_hash('default1', PASSWORD_BCRYPT, ['cost' => 4]));
+        }
     }
 
     public function sesi(int $kelasId, int $userId, ?int $jadwalId = null, string $tanggal = '2026-09-16'): int

@@ -2,11 +2,11 @@
 
 Aplikasi web untuk mencatat kehadiran siswa SMP/SMA/SMK secara harian dan per jam pelajaran.
 
-> **Status: Tahap 1 dari 8.** Yang sudah ada: kerangka aplikasi, database, login, dan ganti password. Belum siap dipakai sekolah. Panduan pemasangan di server produksi dibuat di Tahap 8.
+> **Status: Tahap 2 dari 8.** Yang sudah ada: login dan ganti password, pengaturan sekolah, guru, mata pelajaran, kelas, siswa, manajemen akun, serta pengelolaan semester Draft. Belum siap dipakai sekolah. Panduan pemasangan di server produksi dibuat di Tahap 8.
 
 ## Kebutuhan
 
-- PHP 8.3 dengan ekstensi `pdo_mysql`, `mbstring`, `gd`, `fileinfo`, `curl`
+- PHP 8.3 dengan ekstensi `pdo_mysql`, `mbstring`, `intl`, `gd`, `fileinfo`, `curl`
 - MySQL 8.0.16+ atau MariaDB 10.6+
 - Composer 2
 
@@ -55,6 +55,8 @@ Aplikasi web untuk mencatat kehadiran siswa SMP/SMA/SMK secara harian dan per ja
    ```bash
    php -S localhost:8000 -t public public/index.php
    ```
+
+7. Masuk sebagai admin, lalu isi menu Pengaturan Sekolah. Password Default Guru harus diisi sebelum menambahkan guru. Urutan pengisian berikutnya: mata pelajaran, guru, semester, kelas, siswa.
 
 ## Menjalankan tes
 

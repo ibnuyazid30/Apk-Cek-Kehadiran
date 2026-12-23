@@ -14,12 +14,13 @@ Catatan ini memuat hal yang diputuskan setelah spesifikasi ditulis. Bila berbeda
 | 6 | Siswa masuk/pindah di tengah semester | `anggota_kelas` menyimpan tanggal masuk dan keluar; kehadiran hanya dihitung di antaranya. Setelah pindah kelas, catatan lama tetap ada di riwayat siswa tetapi tidak masuk rekap kelas baru. |
 | 7 | Status Lulus/Pindah/Keluar dari kenaikan | Berlaku **saat semester baru diaktifkan**, bukan saat kenaikan diproses. |
 
-## Belum dipastikan
+## Penghapusan siswa (lanjutan keputusan nomor 2)
 
-Keputusan nomor 2 punya dua kemungkinan arti, dan perlu dipastikan sebelum fitur hapus siswa dibuat (Tahap 2):
+Data kehadiran arsip **tetap disimpan di database**.
 
-- **Data kehadiran arsip tetap ada di database.** Siswa hilang dari semua daftar dan akunnya mati, tetapi rekap semester lama tetap bisa dibuka. Kolom `siswa.dihapus_at` disiapkan untuk ini.
-- **Data benar-benar dihapus dari database** dan hanya PDF yang tersisa. Ini bertentangan dengan aturan "semester arsip tidak bisa diubah" (uji wajib nomor 12), sehingga aturan dan trigger-nya harus dilonggarkan.
+- Siswa yang belum pernah punya data kehadiran dan tidak ada di arsip dihapus sungguhan.
+- Siswa yang ada di semester arsip ditandai terhapus (`siswa.dihapus_at`): hilang dari semua daftar dan akunnya mati, tetapi rekap semester lama tidak berubah. Admin bisa memulihkannya lewat filter status "Dihapus".
+- Penghapusan ditolak bila siswa sudah tercatat di sesi kehadiran semester berjalan, atau bila PDF rekap bulanan dan semesteran dari semester arsipnya belum lengkap.
 
 ## Keputusan teknis
 
@@ -33,3 +34,7 @@ Keputusan nomor 2 punya dua kemungkinan arti, dan perlu dipastikan sebelum fitur
 - **Wali Kelas yang mengajar di kelasnya sendiri** tercatat sebagai Wali Kelas, tetapi tetap dihitung dalam keaktifan mengajarnya.
 - **Data yang sudah diverifikasi** masih bisa dikoreksi Guru Mapel; tanda verifikasinya lalu dilepas.
 - **Menu** hanya menampilkan halaman yang sudah tersedia.
+- **Tanggal masuk kelas** yang dikosongkan diisi otomatis: sejak awal semester bila kelas belum punya data kehadiran, selain itu hari ini. **Tanggal keluar** yang dikosongkan berarti hari ini.
+- **Nomor absen** hanya diberikan kepada siswa aktif yang masih di kelas.
+- **Username guru** diambil dari nama tanpa gelar di belakang koma. Admin bisa menggantinya.
+- **Mengelola semester Draft** (tambah, ubah, hapus) dimajukan ke Tahap 2 karena kelas dan siswa membutuhkannya.

@@ -15,6 +15,9 @@ final class Csrf implements Middleware
 {
     public function periksa(Request $req, Aplikasi $app, string $argumen): ?Response
     {
+        if ($req->kirimanTerbuang()) {
+            throw new HttpException(413);
+        }
         if ($req->metode !== 'GET' && !$app->csrf->cocok($req->mentah(TokenCsrf::NAMA))) {
             throw new HttpException(419);
         }

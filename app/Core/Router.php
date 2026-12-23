@@ -57,6 +57,12 @@ final class Router
         throw new HttpException($adaPath ? 405 : 404);
     }
 
+    /** @return list<Route> */
+    public function semua(): array
+    {
+        return $this->daftar;
+    }
+
     /** Dipakai menu: tautan ke halaman yang belum dibuat tidak ditampilkan. */
     public function ada(string $metode, string $path): bool
     {

@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Admin\AkunController;
+use App\Controllers\Admin\GuruController;
+use App\Controllers\Admin\KelasController;
+use App\Controllers\Admin\MapelController;
+use App\Controllers\Admin\PengaturanController;
+use App\Controllers\Admin\SemesterController;
+use App\Controllers\Admin\SiswaController;
 use App\Controllers\AuthController;
 use App\Controllers\BerandaController;
 use App\Core\Router;
@@ -15,4 +22,32 @@ return static function (Router $r): void {
     $r->post('/ganti-password', [AuthController::class, 'gantiPassword'], ['auth']);
 
     $r->get('/', [BerandaController::class, 'index'], ['auth']);
+
+    $admin = ['auth', 'role:admin'];
+
+    $r->get('/admin/pengaturan', [PengaturanController::class, 'formulir'], $admin);
+    $r->post('/admin/pengaturan', [PengaturanController::class, 'simpan'], $admin);
+    $r->get('/admin/pengaturan/logo/{jenis}', [PengaturanController::class, 'logo'], $admin);
+
+    // Halaman kelola yang bentuknya sama: daftar, tambah, ubah, hapus.
+    foreach ([
+        'guru' => GuruController::class,
+        'mapel' => MapelController::class,
+        'semester' => SemesterController::class,
+        'kelas' => KelasController::class,
+        'siswa' => SiswaController::class,
+    ] as $nama => $kelas) {
+        $r->get("/admin/$nama", [$kelas, 'daftar'], $admin);
+        $r->get("/admin/$nama/tambah", [$kelas, 'formTambah'], $admin);
+        $r->post("/admin/$nama/tambah", [$kelas, 'tambah'], $admin);
+        $r->get("/admin/$nama/{id}", [$kelas, 'formUbah'], $admin);
+        $r->post("/admin/$nama/{id}", [$kelas, 'ubah'], $admin);
+        $r->post("/admin/$nama/{id}/hapus", [$kelas, 'hapus'], $admin);
+    }
+    $r->post('/admin/siswa/{id}/pulihkan', [SiswaController::class, 'pulihkan'], $admin);
+
+    $r->get('/admin/akun', [AkunController::class, 'daftar'], $admin);
+    $r->post('/admin/akun/{id}/reset', [AkunController::class, 'reset'], $admin);
+    $r->post('/admin/akun/{id}/aktifkan', [AkunController::class, 'aktifkan'], $admin);
+    $r->post('/admin/akun/{id}/nonaktifkan', [AkunController::class, 'nonaktifkan'], $admin);
 };

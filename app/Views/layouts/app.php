@@ -28,7 +28,7 @@ use App\Models\Semester;
     </a>
     <span class="lencana-semester ms-auto<?= $semesterAktif === null ? ' kosong' : '' ?>">
         <span class="visually-hidden">Semester aktif:</span>
-        <?= $semesterAktif === null ? 'Belum ada semester aktif' : e(Semester::label($semesterAktif)) ?>
+        <?= $semesterAktif === null ? '<span class="d-none d-sm-inline">Belum ada semester aktif</span><span class="d-sm-none">Tanpa semester</span>' : e(Semester::label($semesterAktif)) ?>
     </span>
     <form method="post" action="/logout" class="m-0">
         <?= $csrf->input() ?>

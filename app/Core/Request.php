@@ -56,12 +56,44 @@ final class Request
         return is_array($nilai) ? $nilai : [];
     }
 
-    /** @return array<string, mixed>|null */
-    public function berkas(string $kunci): ?array
+    /**
+     * Seluruh isian formulir untuk ditampilkan kembali, tanpa password dan token.
+     *
+     * @return array<string, mixed>
+     */
+    public function isian(): array
+    {
+        return array_filter(
+            $this->post,
+            static fn (int|string $k): bool => $k !== Csrf::NAMA && !str_contains((string) $k, 'password'),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    public function berkas(string $kunci): ?Berkas
     {
         $berkas = $this->files[$kunci] ?? null;
 
-        return is_array($berkas) ? $berkas : null;
+        return $berkas instanceof Berkas ? $berkas : (is_array($berkas) ? Berkas::dariPhp($berkas) : null);
+    }
+
+    /** PHP membuang seluruh isian bila kiriman melebihi post_max_size. */
+    public function kirimanTerbuang(): bool
+    {
+        return $this->metode === 'POST' && $this->post === [] && $this->files === []
+            && (int) ($this->server['CONTENT_LENGTH'] ?? 0) > max(1, ini_parse_quantity((string) ini_get('post_max_size')));
+    }
+
+    /** Alamat halaman ini beserta filter-nya, untuk kembali setelah sebuah aksi. */
+    public function alamat(): string
+    {
+        return $this->path . ($this->query === [] ? '' : '?' . http_build_query($this->query));
+    }
+
+    /** @return array<string, mixed> */
+    public function query(): array
+    {
+        return $this->query;
     }
 
     /** @param array<string, string> $param */
