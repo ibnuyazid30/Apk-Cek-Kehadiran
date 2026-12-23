@@ -71,6 +71,119 @@ document.addEventListener('change', (ev) => {
     atur();
 })();
 
+// Import: pilihan semester hanya untuk jenis data yang membutuhkannya.
+(() => {
+    const jenis = document.querySelector('[data-jenis-import]');
+    const kolom = document.querySelector('[data-per-semester]');
+    if (!jenis || !kolom) return;
+    const atur = () => { kolom.hidden = !kolom.dataset.perSemester.split(' ').includes(jenis.value); };
+    jenis.addEventListener('change', atur);
+    atur();
+})();
+
+// Ingatkan bila ada perubahan yang belum disimpan.
+document.querySelectorAll('[data-jaga-perubahan]').forEach((form) => {
+    const pesan = form.querySelector('[data-belum-simpan]');
+    if (!pesan) return;
+    let berubah = false;
+    form.addEventListener('change', () => {
+        berubah = true;
+        pesan.textContent = 'Ada perubahan yang belum disimpan.';
+    });
+    form.addEventListener('submit', () => { berubah = false; });
+    window.addEventListener('beforeunload', (ev) => { if (berubah) ev.preventDefault(); });
+});
+
+// Halaman Jam Pelajaran: tambah, hapus, dan salin jam antarhari.
+document.querySelectorAll('[data-jam-pelajaran]').forEach((form) => {
+    const maks = Number(form.dataset.maks);
+    const hariSekolah = form.querySelector('#hari_sekolah');
+    const bagian = [...form.querySelectorAll('section[data-hari]')];
+    const daftar = (b) => b.querySelector('.jam-daftar');
+    const isi = (b) => [...daftar(b).children].map((li) => [li.querySelector('[data-mulai]').value, li.querySelector('[data-selesai]').value]);
+    const menit = (w) => { const [j, m] = w.split(':').map(Number); return j * 60 + m; };
+    const jam = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const berubah = () => form.dispatchEvent(new Event('change'));
+
+    const tambah = (b, mulai = '', selesai = '') => {
+        const i = daftar(b).children.length;
+        daftar(b).insertAdjacentHTML('beforeend', b.querySelector('template').innerHTML.replaceAll('[__]', `[${i}]`));
+        const li = daftar(b).lastElementChild;
+        li.querySelector('.jam-ke').textContent = i + 1;
+        li.querySelector('[data-mulai]').value = mulai;
+        li.querySelector('[data-selesai]').value = selesai;
+        return li;
+    };
+    const segarkan = (b) => {
+        const n = daftar(b).children.length;
+        b.querySelector('[data-kosong]').hidden = n > 0;
+        const [plus, minus] = [b.querySelector('[data-tambah-jam]'), b.querySelector('[data-hapus-jam]')];
+        if (plus) plus.disabled = n >= maks;
+        if (minus) minus.disabled = n === 0;
+    };
+    bagian.forEach(segarkan);
+
+    form.addEventListener('click', (ev) => {
+        const b = ev.target.closest('section[data-hari]');
+        if (ev.target.matches('[data-tambah-jam]')) {
+            // Usulkan kelanjutan jam sebelumnya dengan lama yang sama.
+            const [mulai, selesai] = isi(b).at(-1) ?? ['', '07:00'];
+            const lama = mulai && selesai ? menit(selesai) - menit(mulai) : 45;
+            const akhir = selesai ? menit(selesai) + lama : NaN;
+            tambah(b, selesai, lama > 0 && akhir < 1440 ? jam(akhir) : '').querySelector('[data-mulai]').focus();
+        } else if (ev.target.matches('[data-hapus-jam]')) {
+            daftar(b).lastElementChild?.remove();
+        } else {
+            return;
+        }
+        segarkan(b);
+        berubah();
+    });
+    form.addEventListener('change', (ev) => {
+        if (ev.target.matches('[data-salin]') && ev.target.value !== '') {
+            const asal = ev.target.closest('section[data-hari]');
+            const tujuan = bagian.filter((b) => b !== asal && !b.hidden && (ev.target.value === 'semua' || b.dataset.hari === ev.target.value));
+            tujuan.forEach((b) => {
+                daftar(b).replaceChildren();
+                isi(asal).forEach(([m, s]) => tambah(b, m, s));
+                segarkan(b);
+            });
+            ev.target.value = '';
+        }
+    });
+    hariSekolah.addEventListener('change', () => {
+        const lima = hariSekolah.value === '5';
+        bagian.find((b) => b.dataset.hari === '6').hidden = lima;
+        form.querySelectorAll('[data-salin] option[value="6"]').forEach((o) => { o.hidden = lima; });
+    });
+});
+
+// Halaman Jadwal: daftar pilihan dikirim sekali, lalu dipasang ke setiap slot.
+(() => {
+    const tabel = document.querySelector('.tabel-jadwal');
+    if (!tabel) return;
+    const pilihan = document.getElementById('pilihan-jadwal');
+    tabel.querySelectorAll('[data-slot]').forEach((s) => {
+        const awal = s.value;
+        const tersedia = [...pilihan.content.children];
+        // Pilihan sekarang tetap ada walaupun gurunya tidak lagi mengampu mapel itu.
+        if (tersedia.some((o) => o.value === awal)) s.remove(1);
+        s.append(...tersedia.map((o) => o.cloneNode(true)));
+        s.value = awal;
+        // Nama yang panjang terpotong di kolom sempit; teks lengkapnya tampil saat ditunjuk.
+        const keterangan = () => { s.title = s.selectedOptions[0]?.text ?? ''; };
+        keterangan();
+        s.addEventListener('change', () => {
+            keterangan();
+            s.classList.toggle('berubah', s.value !== awal);
+        });
+    });
+    document.querySelectorAll('[data-pilih-hari]').forEach((t) => t.addEventListener('click', () => {
+        tabel.dataset.hariTampil = t.dataset.pilihHari;
+        document.querySelectorAll('[data-pilih-hari]').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+    }));
+})();
+
 // Cegah formulir terkirim dua kali karena tombol ditekan berulang.
 document.addEventListener('submit', (ev) => {
     const form = ev.target;

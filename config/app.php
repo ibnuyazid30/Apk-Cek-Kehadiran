@@ -19,6 +19,8 @@ return [
         'password' => Config::env('DB_PASSWORD'),
     ],
     'folder_upload' => Config::env('UPLOAD_DIR', dirname(__DIR__) . '/storage/upload'),
+    'folder_import' => dirname(__DIR__) . '/storage/import',
+    'libur_ical_url' => Config::env('LIBUR_ICAL_URL', 'https://calendar.google.com/calendar/ical/id.indonesian%23holiday%40group.v.calendar.google.com/public/basic.ics'),
     'bcrypt_cost' => max(4, (int) Config::env('BCRYPT_COST', '12')),
     'sesi_menit' => max(5, (int) Config::env('SESSION_MINUTES', '480')),
 ];

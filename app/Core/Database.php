@@ -26,6 +26,9 @@ final class Database
         ]);
         // Mode ketat: nilai yang tidak sah ditolak, bukan dipotong diam-diam.
         $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,ONLY_FULL_GROUP_BY'");
+        // Setelah menunggu kunci, pemeriksaan harus melihat data yang baru saja disimpan orang lain.
+        // Bawaan MySQL (REPEATABLE READ) tetap menunjukkan data dari awal transaksi.
+        $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
         $pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
 
         return new self($pdo);

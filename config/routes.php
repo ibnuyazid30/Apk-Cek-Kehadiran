@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\AkunController;
 use App\Controllers\Admin\GuruController;
+use App\Controllers\Admin\HariLiburController;
+use App\Controllers\Admin\ImportController;
+use App\Controllers\Admin\JamPelajaranController;
 use App\Controllers\Admin\KelasController;
 use App\Controllers\Admin\MapelController;
 use App\Controllers\Admin\PengaturanController;
@@ -11,6 +14,7 @@ use App\Controllers\Admin\SemesterController;
 use App\Controllers\Admin\SiswaController;
 use App\Controllers\AuthController;
 use App\Controllers\BerandaController;
+use App\Controllers\JadwalController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -50,4 +54,26 @@ return static function (Router $r): void {
     $r->post('/admin/akun/{id}/reset', [AkunController::class, 'reset'], $admin);
     $r->post('/admin/akun/{id}/aktifkan', [AkunController::class, 'aktifkan'], $admin);
     $r->post('/admin/akun/{id}/nonaktifkan', [AkunController::class, 'nonaktifkan'], $admin);
+
+    $r->get('/admin/import', [ImportController::class, 'index'], $admin);
+    $r->post('/admin/import', [ImportController::class, 'unggah'], $admin);
+    $r->get('/admin/import/template/{jenis}', [ImportController::class, 'template'], $admin);
+    $r->get('/admin/import/{token}', [ImportController::class, 'pratinjau'], $admin);
+    $r->post('/admin/import/{token}/proses', [ImportController::class, 'prosesImport'], $admin);
+    $r->get('/admin/import/{token}/gagal', [ImportController::class, 'gagal'], $admin);
+
+    $r->get('/admin/jam-pelajaran', [JamPelajaranController::class, 'formulir'], $admin);
+    $r->post('/admin/jam-pelajaran/{semester}', [JamPelajaranController::class, 'simpan'], [...$admin, 'bukan_arsip']);
+
+    $r->get('/admin/hari-libur', [HariLiburController::class, 'daftar'], $admin);
+    $r->post('/admin/hari-libur', [HariLiburController::class, 'tambah'], $admin);
+    $r->post('/admin/hari-libur/nasional', [HariLiburController::class, 'nasional'], $admin);
+    $r->post('/admin/hari-libur/csv', [HariLiburController::class, 'csv'], $admin);
+    $r->get('/admin/hari-libur/template', [HariLiburController::class, 'template'], $admin);
+    $r->get('/admin/hari-libur/pratinjau/{token}', [HariLiburController::class, 'pratinjau'], $admin);
+    $r->post('/admin/hari-libur/pratinjau/{token}', [HariLiburController::class, 'simpanPratinjau'], $admin);
+    $r->post('/admin/hari-libur/{id}/hapus', [HariLiburController::class, 'hapus'], $admin);
+
+    $r->get('/jadwal-pelajaran', [JadwalController::class, 'lihat'], ['auth', 'role:admin,guru,sekretaris']);
+    $r->post('/jadwal-pelajaran/{kelas}', [JadwalController::class, 'simpan'], ['auth', 'role:admin,guru,sekretaris', 'bukan_arsip']);
 };

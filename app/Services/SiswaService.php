@@ -24,10 +24,11 @@ final class SiswaService
      * @param array{nama: string, jenis_kelamin: string, nis: string, nisn: string, status: string,
      *     kelas_id: int|null, tgl_masuk: string, tgl_keluar: string} $isi
      * @param int|null $semesterId semester tempat kelas dipilih; null bila belum ada semester
+     * @param bool $urutkan false untuk import, yang mengurutkan nomor absen sekali di akhir
      */
-    public function simpan(?int $id, ?int $semesterId, array $isi): int
+    public function simpan(?int $id, ?int $semesterId, array $isi, bool $urutkan = true): int
     {
-        return $this->db->transaksi(function () use ($id, $semesterId, $isi): int {
+        return $this->db->transaksi(function () use ($id, $semesterId, $isi, $urutkan): int {
             $semester = $semesterId === null ? null : $this->semesterTerbuka($semesterId);
             $lama = $id === null ? null : $this->ambil($id, $semesterId);
             $this->periksa($id, $semester, $isi);
@@ -53,7 +54,7 @@ final class SiswaService
             }
             $this->aturStatus($id, $isi['status'], $isi['tgl_keluar']);
 
-            foreach (array_unique([...$kelasTersentuh, ...$this->kelasTerbuka($id)]) as $kelasId) {
+            foreach ($urutkan ? array_unique([...$kelasTersentuh, ...$this->kelasTerbuka($id)]) : [] as $kelasId) {
                 $this->urutkanAbsen($kelasId);
             }
 
@@ -326,6 +327,20 @@ final class SiswaService
              ) u ON u.id = a.id SET a.no_absen = u.nomor',
             [$kelasId],
         );
+    }
+
+    /** Setelah import: nama siswa bisa berubah, jadi kelasnya di semester terbuka lain ikut diurutkan. */
+    public function urutkanAbsenSemester(int $semesterId): void
+    {
+        $kelas = $this->db->semua(
+            "SELECT DISTINCT k.id FROM kelas k JOIN semester s ON s.id = k.semester_id AND s.status <> 'arsip'
+             JOIN anggota_kelas a ON a.kelas_id = k.id
+             WHERE k.semester_id = ? OR a.siswa_id IN (SELECT siswa_id FROM anggota_kelas WHERE semester_id = ?)",
+            [$semesterId, $semesterId],
+        );
+        foreach ($kelas as $k) {
+            $this->urutkanAbsen($k['id']);
+        }
     }
 
     /** @return list<int> kelas siswa di semester Aktif dan Draft */

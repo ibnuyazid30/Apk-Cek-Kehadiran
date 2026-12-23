@@ -17,7 +17,7 @@
     --bs-link-hover-color-rgb: 29, 78, 216;
 }
 
-.btn { --bs-btn-border-radius: var(--sudut); min-height: 2.75rem; }
+.btn { --bs-btn-border-radius: var(--sudut); display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; }
 .btn-primary {
     --bs-btn-bg: var(--utama);
     --bs-btn-border-color: var(--utama);
@@ -111,7 +111,6 @@
 
 /* Halaman kelola */
 .kepala-halaman { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
-.kepala-halaman .btn, .saring .btn { display: inline-flex; align-items: center; gap: 0.5rem; }
 .tautan-kembali { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2rem; font-size: 0.875rem; text-decoration: none; }
 .halaman-form { max-width: 46rem; }
 .halaman-form .kartu + .kartu { margin-top: 1rem; }
@@ -135,7 +134,7 @@
 .kartu-tabel .table { margin: 0; --bs-table-bg: transparent; }
 .kartu-tabel th { color: var(--redup); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
 .kartu-tabel th, .kartu-tabel td { padding: 0.625rem 1rem; vertical-align: middle; }
-.kartu-tabel tbody tr:last-child td { border-bottom: 0; }
+.kartu-tabel tbody tr:last-child > * { border-bottom: 0; }
 .tabel-tumpuk .utama { font-weight: 500; }
 .tabel-tumpuk .aksi { text-align: right; white-space: nowrap; }
 .tabel-tumpuk .aksi form { display: inline-block; }
@@ -153,4 +152,55 @@
     .tabel-tumpuk td[data-label]::before { content: attr(data-label); position: absolute; left: 0; max-width: 7.5rem; line-height: 1.5rem; color: var(--redup); font-size: 0.875rem; }
     .tabel-tumpuk .aksi { padding-top: 0.5rem; text-align: left; white-space: normal; }
     .tabel-tumpuk .aksi:empty { display: none; }
+}
+
+/* Import, jam pelajaran, jadwal, dan hari libur */
+.lencana.merah { background: #fdecec; color: #991b1b; }
+.alasan { max-width: 26rem; margin-top: 0.25rem; color: #991b1b; font-size: 0.875rem; }
+.daftar-galat { padding-left: 2.25rem; }
+.dua-kolom { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.tab-pil, .tab-hari { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.75rem; }
+.tab-pil a, .tab-hari button { display: inline-grid; place-items: center; min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--garis); border-radius: 99px; background: #fff; color: var(--teks); font-size: 0.875rem; text-decoration: none; }
+.tab-pil a[aria-current], .tab-hari button[aria-pressed="true"] { border-color: var(--utama); background: #eff4ff; color: var(--utama-gelap); font-weight: 500; }
+.tab-hari button { flex: 1; padding: 0; }
+
+.jam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.jam-daftar { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.jam-baris { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.jam-baris .form-control { min-width: 0; padding: 0.375rem 0.5rem; }
+.jam-ke { flex: none; width: 1.5rem; color: var(--redup); font-weight: 500; }
+.form-select-sm { min-height: 2.25rem; }
+.salin { width: auto; }
+.bilah-simpan { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; padding: 0.75rem 0; background: var(--latar); }
+
+.tabel-jadwal { table-layout: fixed; min-width: 50rem; }
+.tabel-jadwal th:first-child { width: 3.25rem; text-align: center; }
+.tabel-jadwal th, .tabel-jadwal td { padding: 0.5rem; }
+.tabel-jadwal td { vertical-align: top; }
+.tabel-jadwal .tanpa-jam { background: var(--latar); }
+.tabel-jadwal select.berubah { border-color: var(--utama); background-color: #eff4ff; }
+.slot-waktu { margin-bottom: 0.25rem; color: var(--redup); font-size: 0.75rem; }
+.slot-isi { font-size: 0.875rem; overflow-wrap: anywhere; }
+.slot-isi strong { display: block; font-weight: 500; }
+.slot-isi strong + span { color: var(--redup); }
+.slot-catatan { margin-top: 0.25rem; color: #854d0e; font-size: 0.75rem; overflow-wrap: anywhere; }
+
+.daftar-pilih { margin: 0; padding: 0; list-style: none; }
+.daftar-pilih li { display: grid; grid-template-columns: auto 14rem 1fr; gap: 0.25rem 0.75rem; align-items: center; padding: 0.625rem 1rem; border-bottom: 1px solid var(--garis); }
+.daftar-pilih li:last-child { border-bottom: 0; }
+.daftar-pilih .form-check-input { width: 1.25rem; height: 1.25rem; margin: 0; }
+.penanda { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.penanda:has(*) { margin-top: 0.375rem; }
+.penanda .lencana { flex: 0 1 auto; min-width: 0; border-radius: var(--sudut); overflow-wrap: anywhere; }
+
+@media (max-width: 767.98px) {
+    .daftar-pilih li { grid-template-columns: auto 1fr; }
+    .daftar-pilih li > div { grid-column: 2; min-width: 0; }
+    /* Satu hari per layar; harinya dipilih lewat tombol di atas tabel. */
+    .tabel-jadwal { min-width: 0; }
+    .tabel-jadwal [data-hari] { display: none; }
+    .tabel-jadwal[data-hari-tampil="1"] [data-hari="1"], .tabel-jadwal[data-hari-tampil="2"] [data-hari="2"],
+    .tabel-jadwal[data-hari-tampil="3"] [data-hari="3"], .tabel-jadwal[data-hari-tampil="4"] [data-hari="4"],
+    .tabel-jadwal[data-hari-tampil="5"] [data-hari="5"], .tabel-jadwal[data-hari-tampil="6"] [data-hari="6"] { display: table-cell; }
+    .tabel-jadwal .form-select-sm { min-height: 2.75rem; font-size: 1rem; }
 }

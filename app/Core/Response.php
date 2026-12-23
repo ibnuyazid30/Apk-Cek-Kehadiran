@@ -20,6 +20,14 @@ final class Response
         return new self('', 303, ['Location' => $path]);
     }
 
+    public static function unduhCsv(string $isi, string $nama): self
+    {
+        return new self($isi, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $nama . '"',
+        ]);
+    }
+
     public function denganHeader(string $nama, string $nilai): self
     {
         $baru = clone $this;

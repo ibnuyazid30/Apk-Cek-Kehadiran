@@ -18,6 +18,8 @@ abstract class HttpTestCase extends DatabaseTestCase
 
     protected Router $router;
 
+    private string $import = '';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -63,10 +65,43 @@ abstract class HttpTestCase extends DatabaseTestCase
         return '/folder-upload-tidak-dipakai';
     }
 
+    /** Folder sementara untuk pratinjau import, dihapus setelah tes selesai. */
+    protected function folderImport(): string
+    {
+        if ($this->import === '') {
+            $this->import = sys_get_temp_dir() . '/uji-import-' . bin2hex(random_bytes(6));
+            mkdir($this->import);
+        }
+
+        return $this->import;
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->import !== '') {
+            array_map(unlink(...), glob($this->import . '/*') ?: []);
+            rmdir($this->import);
+        }
+        parent::tearDown();
+    }
+
+    protected function berkasCsv(string $isi, string $nama = 'data.csv'): Berkas
+    {
+        $path = $this->folderImport() . '/unggahan-' . bin2hex(random_bytes(4));
+        file_put_contents($path, $isi);
+
+        return new Berkas($path, $nama, strlen($isi));
+    }
+
     protected function aplikasi(): Aplikasi
     {
         // Objek baru setiap permintaan, seperti di PHP-FPM. Hanya sesi yang terbawa.
-        return new Aplikasi((string) realpath(self::AKAR), self::konfigurasi()->dengan('folder_upload', $this->folderUpload()), $this->db, $this->sesi, $this->router);
+        $konfigurasi = self::konfigurasi()
+            ->dengan('folder_upload', $this->folderUpload())
+            ->dengan('folder_import', $this->folderImport())
+            ->dengan('libur_ical_url', 'http://127.0.0.1:9/');
+
+        return new Aplikasi((string) realpath(self::AKAR), $konfigurasi, $this->db, $this->sesi, $this->router);
     }
 
     /**

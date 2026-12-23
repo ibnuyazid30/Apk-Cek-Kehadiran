@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\AturanException;
 use App\Services\AuditService;
 use App\Services\AuthService;
+use App\Services\FileSementara;
 use App\Services\PasswordService;
 use App\Services\PengaturanService;
 use App\Services\PeranService;
@@ -180,6 +181,11 @@ final class Aplikasi
             $this->audit($req),
             $this->config->ambil('folder_upload') . '/logo',
         );
+    }
+
+    public function fileSementara(): FileSementara
+    {
+        return new FileSementara($this->config->ambil('folder_import'), (int) $this->auth->pengguna()?->id);
     }
 
     public function authService(): AuthService

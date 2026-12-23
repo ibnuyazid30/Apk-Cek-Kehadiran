@@ -38,3 +38,15 @@ Data kehadiran arsip **tetap disimpan di database**.
 - **Nomor absen** hanya diberikan kepada siswa aktif yang masih di kelas.
 - **Username guru** diambil dari nama tanpa gelar di belakang koma. Admin bisa menggantinya.
 - **Mengelola semester Draft** (tambah, ubah, hapus) dimajukan ke Tahap 2 karena kelas dan siswa membutuhkannya.
+
+## Jadwal, import, dan hari libur (Tahap 3)
+
+- **Slot kosong yang baru diisi** berlaku sejak awal semester bila kelasnya belum punya data kehadiran. Selain itu sejak Senin minggu ini, supaya minggu lalu tidak mendadak dianggap "belum diisi".
+- **Guru yang masih mengajar kelas lain minggu ini** tetapi bebas mulai Senin depan tetap bisa dipilih; perubahannya berlaku Senin depan.
+- **Peran Guru Mapel** berarti sudah punya baris jadwal di semester aktif. Guru yang belum punya jadwal sama sekali hanya bisa melihat; slot pertamanya diisi Admin, Wali Kelas, atau sekretaris.
+- **Jam pelajaran** hanya bisa dihapus dari yang terakhir, supaya nomor jam di jadwal tidak bergeser.
+- **Pratinjau import** menjalankan proses yang sama lalu membatalkannya, sehingga hasilnya sama dengan proses sungguhan selama datanya belum berubah.
+- **Kolom kosong di CSV** mempertahankan data lama untuk NIP, email, username, mapel, NIS, kelas, dan wali kelas.
+- **Siswa berstatus Pindah, Lulus, atau Keluar** tidak diaktifkan lewat import; barisnya ditolak dengan alasan.
+- **CSV hari libur** maksimal 400 baris per berkas. Tanggal dari CSV tercentang otomatis seperti libur nasional.
+- **Koneksi database memakai READ COMMITTED**, supaya pemeriksaan setelah menunggu kunci melihat data yang baru disimpan orang lain. Tanpa ini, satu guru bisa masuk ke dua kelas bila disimpan bersamaan.

@@ -23,7 +23,7 @@ final class KelolaDataTest extends HttpTestCase
                 if (!str_starts_with($r['pola'], '/admin')) {
                     continue;
                 }
-                $path = strtr($r['pola'], ['{id}' => '1', '{jenis}' => 'logo_sekolah']);
+                $path = strtr($r['pola'], ['{id}' => '1', '{jenis}' => 'logo_sekolah', '{token}' => str_repeat('a', 32), '{semester}' => '1']);
                 $res = $r['metode'] === 'GET' ? $this->get($path) : $this->post($path);
                 self::assertSame(403, $res->status, "{$r['metode']} $path");
                 $jumlah++;

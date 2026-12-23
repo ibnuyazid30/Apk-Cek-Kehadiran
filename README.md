@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mencatat kehadiran siswa SMP/SMA/SMK secara harian dan per jam pelajaran.
 
-> **Status: Tahap 2 dari 8.** Yang sudah ada: login dan ganti password, pengaturan sekolah, guru, mata pelajaran, kelas, siswa, manajemen akun, serta pengelolaan semester Draft. Belum siap dipakai sekolah. Panduan pemasangan di server produksi dibuat di Tahap 8.
+> **Status: Tahap 3 dari 8.** Yang sudah ada: login dan ganti password, pengaturan sekolah, guru, mata pelajaran, kelas, siswa, manajemen akun, pengelolaan semester Draft, import CSV, jam pelajaran, jadwal, dan hari libur. Belum siap dipakai sekolah. Panduan pemasangan di server produksi dibuat di Tahap 8.
 
 ## Kebutuhan
 
@@ -56,7 +56,7 @@ Aplikasi web untuk mencatat kehadiran siswa SMP/SMA/SMK secara harian dan per ja
    php -S localhost:8000 -t public public/index.php
    ```
 
-7. Masuk sebagai admin, lalu isi menu Pengaturan Sekolah. Password Default Guru harus diisi sebelum menambahkan guru. Urutan pengisian berikutnya: mata pelajaran, guru, semester, kelas, siswa.
+7. Masuk sebagai admin, lalu isi menu Pengaturan Sekolah. Password Default Guru harus diisi sebelum menambahkan guru. Urutan pengisian berikutnya: mata pelajaran, guru, semester, kelas, siswa, jam pelajaran, jadwal. Empat data induk bisa diisi lewat menu Import CSV.
 
 ## Menjalankan tes
 

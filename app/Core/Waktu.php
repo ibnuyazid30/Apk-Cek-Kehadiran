@@ -10,7 +10,7 @@ use DateTimeInterface;
 /** Satu-satunya sumber waktu aplikasi, supaya zona waktu seragam dan bisa dibekukan di tes. */
 final class Waktu
 {
-    private const HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    public const HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
     private const BULAN = [
         1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',

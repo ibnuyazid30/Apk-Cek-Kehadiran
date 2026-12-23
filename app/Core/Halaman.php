@@ -30,6 +30,15 @@ final class Halaman
         return new self($data, $total, $nomor, $jumlah, $per);
     }
 
+    /** @param list<array<string, mixed>> $semua */
+    public static function dariLarik(array $semua, int $nomor, int $per = self::PER_HALAMAN): self
+    {
+        $jumlah = max(1, (int) ceil(count($semua) / $per));
+        $nomor = min(max(1, $nomor), $jumlah);
+
+        return new self(array_slice($semua, ($nomor - 1) * $per, $per), count($semua), $nomor, $jumlah, $per);
+    }
+
     /** Pola LIKE "mengandung", dengan karakter khusus dinetralkan. */
     public static function mengandung(string $cari): string
     {
