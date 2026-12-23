@@ -10,6 +10,7 @@ use App\Controllers\Admin\JamPelajaranController;
 use App\Controllers\Admin\KelasController;
 use App\Controllers\Admin\MapelController;
 use App\Controllers\Admin\PengaturanController;
+use App\Controllers\Admin\PergantianController;
 use App\Controllers\Admin\SemesterController;
 use App\Controllers\Admin\SiswaController;
 use App\Controllers\AuthController;
@@ -48,6 +49,16 @@ return static function (Router $r): void {
         $r->post("/admin/$nama/{id}", [$kelas, 'ubah'], $admin);
         $r->post("/admin/$nama/{id}/hapus", [$kelas, 'hapus'], $admin);
     }
+    $r->get('/admin/semester/{id}/siapkan', [PergantianController::class, 'siapkan'], $admin);
+    $r->post('/admin/semester/{id}/salin', [PergantianController::class, 'salin'], $admin);
+    $r->post('/admin/semester/{id}/aktifkan', [PergantianController::class, 'aktifkan'], $admin);
+    $r->get('/admin/semester/{id}/kenaikan', [PergantianController::class, 'formKenaikan'], $admin);
+    $r->post('/admin/semester/{id}/kenaikan', [PergantianController::class, 'simpanKenaikan'], $admin);
+    $r->get('/admin/semester/{id}/kenaikan/ringkasan', [PergantianController::class, 'ringkasan'], $admin);
+    $r->post('/admin/semester/{id}/kenaikan/proses', [PergantianController::class, 'prosesKenaikan'], $admin);
+    $r->get('/admin/semester/{id}/kenaikan/{kelas}', [PergantianController::class, 'formPerSiswa'], $admin);
+    $r->post('/admin/semester/{id}/kenaikan/{kelas}', [PergantianController::class, 'simpanPerSiswa'], $admin);
+
     $r->post('/admin/siswa/{id}/pulihkan', [SiswaController::class, 'pulihkan'], $admin);
 
     $r->get('/admin/akun', [AkunController::class, 'daftar'], $admin);

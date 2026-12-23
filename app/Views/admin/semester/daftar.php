@@ -19,7 +19,7 @@ $warna = ['aktif' => 'hijau', 'draft' => 'kuning', 'arsip' => 'abu'];
             <td data-label="Tanggal"><?= e(Waktu::tanggal($s['tgl_mulai'])) ?> – <?= e(Waktu::tanggal($s['tgl_selesai'])) ?></td>
             <td data-label="Kelas"><a href="/admin/kelas?semester=<?= $s['id'] ?>"><?= $s['jumlah_kelas'] ?> kelas</a></td>
             <td data-label="Status"><span class="lencana <?= $warna[$s['status']] ?>"><?= e(ucfirst($s['status'])) ?></span></td>
-            <td class="aksi"><?php if ($s['status'] !== 'arsip'): ?><a class="btn btn-outline-secondary btn-sm" href="/admin/semester/<?= $s['id'] ?>">Ubah<span class="visually-hidden"> <?= e(Semester::label($s)) ?></span></a><?php endif ?></td>
+            <td class="aksi"><?php if ($s['status'] === 'draft'): ?><a class="btn btn-primary btn-sm" href="/admin/semester/<?= $s['id'] ?>/siapkan">Siapkan<span class="visually-hidden"> <?= e(Semester::label($s)) ?></span></a> <?php endif ?><?php if ($s['status'] !== 'arsip'): ?><a class="btn btn-outline-secondary btn-sm" href="/admin/semester/<?= $s['id'] ?>">Ubah<span class="visually-hidden"> <?= e(Semester::label($s)) ?></span></a><?php endif ?></td>
         </tr>
         <?php endforeach ?>
         </tbody>

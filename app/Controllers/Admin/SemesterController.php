@@ -38,7 +38,7 @@ final class SemesterController extends Controller
         return $this->proses($req, '/admin/semester', '/admin/semester/tambah', function () use ($req): string {
             $this->layanan($req)->simpan(null, $this->isi($req));
 
-            return 'Semester ditambahkan sebagai Draft.';
+            return 'Semester ditambahkan sebagai Draft. Tekan Siapkan untuk mengisi dan mengaktifkannya.';
         });
     }
 

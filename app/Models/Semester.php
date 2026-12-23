@@ -31,6 +31,17 @@ final class Semester extends Model
         return ucfirst($semester['semester']) . ' ' . $semester['tahun_ajaran'];
     }
 
+    /**
+     * Semester tepat sebelum semester ini menurut tanggalnya, apa pun statusnya.
+     *
+     * @param array<string, mixed> $semester
+     * @return array<string, mixed>|null
+     */
+    public function sebelum(array $semester): ?array
+    {
+        return $this->db->satu('SELECT * FROM semester WHERE tgl_mulai < ? AND id <> ? ORDER BY tgl_mulai DESC LIMIT 1', [$semester['tgl_mulai'], $semester['id']]);
+    }
+
     /** @return list<array<string, mixed>> terbaru lebih dulu */
     public function semua(): array
     {

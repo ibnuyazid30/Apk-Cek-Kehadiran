@@ -101,6 +101,7 @@
 
 /* Komponen */
 .kartu { padding: 1.25rem; background: #fff; border: 1px solid var(--garis); border-radius: var(--sudut); }
+.kartu > :last-child { margin-bottom: 0; }
 .kartu-judul { margin-bottom: 0.75rem; color: var(--redup); font-size: 0.875rem; font-weight: 500; }
 .halaman-sempit { max-width: 32rem; }
 .halaman-sempit.kartu { margin: 2rem auto; }
@@ -136,6 +137,7 @@
 .kartu-tabel th, .kartu-tabel td { padding: 0.625rem 1rem; vertical-align: middle; }
 .kartu-tabel tbody tr:last-child > * { border-bottom: 0; }
 .tabel-tumpuk .utama { font-weight: 500; }
+.tabel-tumpuk .lencana { display: inline-block; white-space: nowrap; }
 .tabel-tumpuk .aksi { text-align: right; white-space: nowrap; }
 .tabel-tumpuk .aksi form { display: inline-block; }
 

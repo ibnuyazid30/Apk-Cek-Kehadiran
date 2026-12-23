@@ -50,3 +50,15 @@ Data kehadiran arsip **tetap disimpan di database**.
 - **Siswa berstatus Pindah, Lulus, atau Keluar** tidak diaktifkan lewat import; barisnya ditolak dengan alasan.
 - **CSV hari libur** maksimal 400 baris per berkas. Tanggal dari CSV tercentang otomatis seperti libur nasional.
 - **Koneksi database memakai READ COMMITTED**, supaya pemeriksaan setelah menunggu kunci melihat data yang baru disimpan orang lain. Tanpa ini, satu guru bisa masuk ke dua kelas bila disimpan bersamaan.
+
+## Pergantian semester (Tahap 4)
+
+- **Tinggal Kelas:** Admin memilih sendiri kelas barunya, dari kelas dengan tingkat yang sama. Selama belum dipilih, siswanya dihitung belum punya tujuan (keputusan pengguna).
+- **Urutan semester:** "semester sebelumnya" ditentukan dari tanggal. Semester Draft yang lebih awal harus diaktifkan atau dihapus dulu.
+- **Kenaikan kelas** hanya bisa diatur dari semester aktif, karena anggota kelas semester Draft masih bisa berubah.
+- **"Belum diputuskan"** pada pilihan per siswa menahan siswa itu walaupun kelasnya sudah punya tujuan. Bila kelas tujuan dihapus, siswa yang diatur sendiri kembali ke keadaan ini, bukan ikut pilihan kelas.
+- **Proses kenaikan diulang** menimpa kelas siswa yang dinaikkan. Siswa baru yang ditambahkan langsung ke semester Draft tidak tersentuh.
+- **Siswa yang masuk atau pindah kelas setelah kenaikan diproses** dihitung belum punya tujuan, sehingga aktivasi tertahan sampai dipilihkan.
+- **Saat aktivasi ganti tahun ajaran**, akun sekretaris lama dinonaktifkan. Wali kelas baru menunjuk sekretarisnya sendiri.
+- **Aktivasi sebelum semester lama berakhir** diperbolehkan dengan peringatan, karena kehadiran semester lama langsung terkunci.
+- **PDF rekap bulanan dan semesteran** dibuat di Tahap 6. Semester yang menjadi arsip sebelum itu tetap bisa dibuatkan PDF dari data kehadirannya.
